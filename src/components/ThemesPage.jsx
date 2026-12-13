@@ -1,40 +1,24 @@
 import Progress from './Progress.jsx';
+import ThemeRow from './ThemeRow.jsx';
 
-export default function ThemesPage({ prof, prefs, setPrefs, sync }) {
-  const set = (t, v) => setPrefs(p => { const n = { ...p }; if (n[t] === v) delete n[t]; else n[t] = v; return n; });
+export default function ThemesPage({ prof, prefs, setPref, sync }) {
   const rows = prof.ranked.filter(p => p.read > 0 || prefs[p.theme]);
-  const max = Math.max(...rows.map(p => Math.abs(p.affinity)), 0.01);
+  const loved = rows.filter(p => p.read >= 3 && p.liking > 0);
+  const rest = rows.filter(p => !loved.includes(p));
   return (
-    <section className="themes">
-      <h1>Your reading themes</h1>
+    <section className="page themes">
+      <h1>What you love to read</h1>
       <p className="lede">
-        Worked out from your {prof.consumed} finished, reading and DNF books (your average rating is {prof.mean.toFixed(2)}★, so a book only
-        counts in a theme's favour when you rated it above that). Boost a theme to see more of it, mute it to hide books that carry it.
+        Drawn from your ratings. Ask for more or less of anything, and your picks follow. You rate books {prof.mean.toFixed(1)}★
+        on average, so a theme only counts in its favour when its books beat that.
       </p>
       <Progress sync={sync} />
-      <ol className="theme-list">
-        {rows.map(p => {
-          const state = prefs[p.theme];
-          return (
-            <li key={p.theme} className={state ?? ''}>
-              <div className="theme-main">
-                <div className="theme-name">{p.label}</div>
-                <div className="theme-stats">
-                  {p.read} books{p.avgRating ? ` · avg ${p.avgRating.toFixed(1)}★` : ''}
-                  {(p.wants || p.passes) ? ` · swipes ${p.wants}♥ ${p.passes}✕` : ''}
-                  {p.read < 3 && ' · too few to use yet'}
-                </div>
-                <div className="affinity"><div className={p.affinity < 0 ? 'neg' : ''} style={{ width: `${Math.round(100 * Math.abs(p.affinity) / max)}%` }} /></div>
-                {p.books.length > 0 && <div className="theme-books">{p.books.slice(0, 3).map(b => b.title).join(' · ')}</div>}
-              </div>
-              <div className="theme-ctl">
-                <button className={state === 'boost' ? 'on boost' : ''} onClick={() => set(p.theme, 'boost')}>Boost</button>
-                <button className={state === 'mute' ? 'on mute' : ''} onClick={() => set(p.theme, 'mute')}>Mute</button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <ol className="theme-list">{loved.map(p => <ThemeRow key={p.theme} p={p} state={prefs[p.theme]} set={setPref} />)}</ol>
+      {rest.length > 0 && <>
+        <h2>Also on your shelves</h2>
+        <p className="lede">Themes with too few books to go on yet, or ones you rate below your average.</p>
+        <ol className="theme-list">{rest.map(p => <ThemeRow key={p.theme} p={p} state={prefs[p.theme]} set={setPref} />)}</ol>
+      </>}
     </section>
   );
 }

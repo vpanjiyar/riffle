@@ -5,13 +5,15 @@ import { workUrl } from '../core/openlibrary.js';
 export default function SavedPage({ feedback, setVerdict }) {
   const [show, setShow] = useState('want');
   const items = Object.values(feedback).filter(f => f.verdict === show).sort((a, b) => b.at.localeCompare(a.at));
+  const count = v => Object.values(feedback).filter(f => f.verdict === v).length;
   return (
-    <section className="saved">
+    <section className="page saved">
+      <h1>{show === 'want' ? 'My list' : 'Not for me'}</h1>
       <div className="seg">
-        <button className={show === 'want' ? 'on' : ''} onClick={() => setShow('want')}>Want to read</button>
-        <button className={show === 'pass' ? 'on' : ''} onClick={() => setShow('pass')}>Not for me</button>
+        <button className={show === 'want' ? 'on' : ''} onClick={() => setShow('want')}>My list · {count('want')}</button>
+        <button className={show === 'pass' ? 'on' : ''} onClick={() => setShow('pass')}>Not for me · {count('pass')}</button>
       </div>
-      {items.length === 0 && <p className="empty">{show === 'want' ? 'Swipe right on a card to save it here.' : 'Nothing passed on yet.'}</p>}
+      {items.length === 0 && <p className="lede">{show === 'want' ? 'Books you add from For you land here.' : 'Books you pass on land here, in case you change your mind.'}</p>}
       <ul className="saved-list">
         {items.map(f => (
           <li key={f.key}>
@@ -23,9 +25,9 @@ export default function SavedPage({ feedback, setVerdict }) {
             </div>
             <div className="saved-ctl">
               {show === 'want'
-                ? <button onClick={() => setVerdict(f.key, 'pass')}>Not for me</button>
-                : <button onClick={() => setVerdict(f.key, 'want')}>Want it</button>}
-              <button onClick={() => setVerdict(f.key, null)} title="Put it back in the deck">Back to deck</button>
+                ? <button className="pill-btn" onClick={() => setVerdict(f.key, 'pass')}>Not for me</button>
+                : <button className="pill-btn" onClick={() => setVerdict(f.key, 'want')}>Add to my list</button>}
+              <button className="pill-btn" onClick={() => setVerdict(f.key, null)}>Back in the pile</button>
             </div>
           </li>
         ))}

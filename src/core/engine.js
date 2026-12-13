@@ -179,5 +179,5 @@ export function rankDeck(cands, prof, idf, { prefs = {}, feedback = {}, niche = 
 
 // Niche chips: themes you read enough of and like, plus anything boosted.
 export function nicheOptions(prof, prefs = {}) {
-  return prof.ranked.filter(p => prefs[p.theme] !== 'mute' && ((p.read >= 3 && p.liking > 0) || prefs[p.theme] === 'boost')).slice(0, 10);
+  return prof.ranked.filter(p => prefs[p.theme] !== 'mute' && ((p.read >= 3 && p.liking > 0) || prefs[p.theme] === 'boost')).slice(0, 6);
 }

@@ -48,7 +48,7 @@ export default function App() {
         if (works.length) {
           let i = 0;
           for (const w of works) {
-            setSync({ label: 'Matching your books on Open Library', done: library.length - works.length + i, total: library.length });
+            setSync({ label: 'Finding your books on Open Library', done: library.length - works.length + i, total: library.length });
             const doc = await findWork({ title: w.title.split(/:\s/)[0], author: w.authors[0], isbns: w.ids });
             setOlWorks(prev => ({ ...prev, [w.key]: doc }));
             i++;
@@ -56,7 +56,7 @@ export default function App() {
         } else {
           let i = 0;
           for (const q of qs) {
-            setSync({ label: `Finding books for your themes (${q})`, done: i, total: qs.length });
+            setSync({ label: `Gathering books that match (${q})`, done: i, total: qs.length });
             const docs = await searchSubject(q, { limit: 100 });
             setCandCache(prev => ({ ...prev, [q]: docs }));
             i++;
@@ -99,6 +99,9 @@ export default function App() {
     return n;
   }), [setFeedback]);
 
+  const setPref = useCallback((t, v) => setPrefs(p => { const n = { ...p }; if (n[t] === v) delete n[t]; else n[t] = v; return n; }), [setPrefs]);
+  const topThemes = useMemo(() => prof ? prof.ranked.filter(p => p.read >= 3 && p.liking > 0).slice(0, 5) : [], [prof]);
+
   const onImported = (parsed) => {
     setLibrary(parsed.works);
     setImportInfo({ source: parsed.source, rows: parsed.rows, works: parsed.works.length, at: new Date().toISOString() });
@@ -113,12 +116,14 @@ export default function App() {
   const saved = Object.values(feedback).filter(f => f.verdict === 'want');
   return (
     <Shell tab={tab} setTab={setTab} savedCount={saved.length}>
-      {syncError && <div className="banner error">{syncError} <button className="link" onClick={() => setSyncError(null)}>Retry</button></div>}
+      {syncError && <div className="banner">{syncError} <button className="link" onClick={() => setSyncError(null)}>Try again</button></div>}
       {tab === 'deck' && (
         <DeckPage ready={ready} sync={sync} cards={cards} remaining={deck.length} niches={niches} niche={activeNiche}
-          setNiche={setNiche} onSwipe={swipe} onUndo={undo} canUndo={lastSwipe.current.length > 0} />
+          setNiche={setNiche} onSwipe={swipe} onUndo={undo} canUndo={lastSwipe.current.length > 0}
+          mean={prof?.mean ?? 3.5} shelfCount={prof?.consumed ?? 0} topThemes={topThemes} prefs={prefs} setPref={setPref}
+          openThemes={() => setTab('themes')} />
       )}
-      {tab === 'themes' && prof && <ThemesPage prof={prof} prefs={prefs} setPrefs={setPrefs} sync={sync} />}
+      {tab === 'themes' && prof && <ThemesPage prof={prof} prefs={prefs} setPref={setPref} sync={sync} />}
       {tab === 'saved' && <SavedPage feedback={feedback} setVerdict={setVerdict} />}
       {tab === 'library' && (
         <LibraryPage info={importInfo} lib={lib} olWorks={olWorks} candidates={cands.list.length} sync={sync}
@@ -129,15 +134,15 @@ export default function App() {
 }
 
 function Shell({ children, tab, setTab, savedCount }) {
-  const tabs = [['deck', 'For you'], ['themes', 'Your themes'], ['saved', `Want to read${savedCount ? ` (${savedCount})` : ''}`], ['library', 'Library']];
+  const tabs = [['deck', 'For you'], ['themes', 'What you love'], ['saved', `My list${savedCount ? ` · ${savedCount}` : ''}`], ['library', 'Your shelves']];
   return (
     <div className="app">
-      <header className="top">
+      <header className="site-header">
         <div className="brand">Riffle</div>
         {setTab && (
           <nav>
             {tabs.map(([k, label]) => (
-              <button key={k} className={tab === k ? 'tab active' : 'tab'} onClick={() => setTab(k)}>{label}</button>
+              <button key={k} className={tab === k ? 'tab active' : 'tab'} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{label}</button>
             ))}
           </nav>
         )}
