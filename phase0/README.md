@@ -14,6 +14,7 @@ node phase0/import.mjs path/to/storygraph_export.csv   # -> data/library.json, p
 NODE_USE_ENV_PROXY=1 node phase0/enrich.mjs            # Open Library subjects per work (cached)
 NODE_USE_ENV_PROXY=1 node phase0/awards.mjs            # Wikidata award winners/finalists (~5k works)
 NODE_USE_ENV_PROXY=1 node phase0/recommend.mjs         # theme profile + ranked unread recs -> data/results.json
+node phase0/report.mjs                                 # results page -> data/report.html (open in a browser)
 ```
 
 `NODE_USE_ENV_PROXY=1` is only needed behind an HTTPS proxy.
