@@ -1,9 +1,10 @@
 // Usage: node phase0/import.mjs <storygraph.csv> [out.json]
+import { fileURLToPath } from 'node:url'; // .pathname breaks on Windows (C:\C:\...)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseCsv } from './lib/csv.mjs';
 import { fromStoryGraphRow, toLibrary } from './lib/normalize.mjs';
 
-const [inPath, outPath = new URL('./data/library.json', import.meta.url).pathname] = process.argv.slice(2);
+const [inPath, outPath = fileURLToPath(new URL('./data/library.json', import.meta.url))] = process.argv.slice(2);
 const rows = parseCsv(readFileSync(inPath, 'utf8'));
 const entries = rows.map(fromStoryGraphRow);
 const lib = toLibrary(entries);

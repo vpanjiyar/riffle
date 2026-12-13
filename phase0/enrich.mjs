@@ -1,10 +1,11 @@
 // Step 2: look up every library work on Open Library and cache its subjects.
 // Usage: node phase0/enrich.mjs   (reads data/library.json, writes data/ol-works.json cache)
+import { fileURLToPath } from 'node:url'; // .pathname breaks on Windows (C:\C:\...)
 import { readFileSync } from 'node:fs';
 import { cache } from './lib/http.mjs';
 import { findWork } from './lib/openlibrary.mjs';
 
-const dir = new URL('./data/', import.meta.url).pathname;
+const dir = fileURLToPath(new URL('./data/', import.meta.url));
 const lib = JSON.parse(readFileSync(dir + 'library.json', 'utf8'));
 const c = cache(dir + 'ol-works.json');
 let n = 0;

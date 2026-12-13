@@ -1,12 +1,13 @@
 // Step 4: infer the reader's theme profile from rated history, then rank unread candidates.
 // Usage: node phase0/recommend.mjs  (needs data/library.json, ol-works.json, awards.json; fetches candidates)
+import { fileURLToPath } from 'node:url'; // .pathname breaks on Windows (C:\C:\...)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cache } from './lib/http.mjs';
 import { searchSubject } from './lib/openlibrary.mjs';
 import { textKey } from './lib/normalize.mjs';
 import { tag, LABELS, SOFT } from './lib/themes.mjs';
 
-const dir = new URL('./data/', import.meta.url).pathname;
+const dir = fileURLToPath(new URL('./data/', import.meta.url));
 const read = f => JSON.parse(readFileSync(dir + f, 'utf8'));
 const lib = read('library.json'), olWorks = read('ol-works.json'), awardList = read('awards.json');
 

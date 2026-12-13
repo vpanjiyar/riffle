@@ -1,5 +1,6 @@
 // Step 5: turn data/results.json into a self-contained page you can open in a browser.
 // Usage: node phase0/report.mjs  -> data/report.html (git-ignored: it contains your reading history)
+import { fileURLToPath } from 'node:url'; // .pathname breaks on Windows (C:\C:\...)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const dir = new URL('./data/', import.meta.url);
@@ -57,4 +58,4 @@ ol.recs{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto
 <h2>Niche tests</h2>${niche}
 </html>`;
 writeFileSync(new URL('report.html', dir), html);
-console.log('Wrote', new URL('report.html', dir).pathname);
+console.log('Wrote', fileURLToPath(new URL('report.html', dir)));
