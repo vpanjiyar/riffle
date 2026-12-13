@@ -1,0 +1,4 @@
+node_modules/
+# Personal reading data and API caches stay local (this repo is public).
+phase0/data/
+*.csv
